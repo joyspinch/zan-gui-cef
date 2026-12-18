@@ -167,35 +167,36 @@ public partial class CefRuntime {
         }
         CefHttpEndpoint endpoint = CefRuntime.Endpoint();
         if (endpoint == null) { return false; }
-        HttpClient client = endpoint.tls
+        using (HttpClient client = endpoint.tls
             ? HttpClient.CreateHttps(endpoint.host, endpoint.port)
-            : new HttpClient(endpoint.host, endpoint.port);
-        client.SetCallPolicy(CefRuntime.ArchivePolicy());
-        client.SetTimeout(120000);
-        long lastN = 0 - 1;
-        bool transferred = false;
-        for (int attempt = 0; attempt < 2; attempt = attempt + 1) {
-            lastN = await client.DownloadBinaryToFileAsync(
-                CefRuntime.BasePath(a.Path()), archive, archive + ".progress");
-            if (lastN > 0) {
-                transferred = true;
-                if (Sha1.VerifyFile(archive, a.sha1)) { return true; }
+            : new HttpClient(endpoint.host, endpoint.port)) {
+            client.SetCallPolicy(CefRuntime.ArchivePolicy());
+            client.SetTimeout(120000);
+            long lastN = 0 - 1;
+            bool transferred = false;
+            for (int attempt = 0; attempt < 2; attempt = attempt + 1) {
+                lastN = await client.DownloadBinaryToFileAsync(
+                    CefRuntime.BasePath(a.Path()), archive, archive + ".progress");
+                if (lastN > 0) {
+                    transferred = true;
+                    if (Sha1.VerifyFile(archive, a.sha1)) { return true; }
+                }
+                // 半截或损坏：清掉后整包重下。
+                if (File.Exists(archive)) { File.Delete(archive); }
             }
-            // 半截或损坏：清掉后整包重下。
-            if (File.Exists(archive)) { File.Delete(archive); }
+            if (lastN <= 0) {
+                CefRuntime.Fail("CEF 归档下载失败（传输返回 "
+                    + Convert.ToString(lastN) + "，检查网络与代理）："
+                    + CefRuntime.ArchiveUrl(a)
+                    + "；下载阶段：" + client.LastDownloadError()
+                    + CefRuntime.DownloadEscapeHint());
+            } else if (transferred) {
+                CefRuntime.Fail("CEF 归档 SHA-1 校验失败（期望 " + a.sha1
+                    + "，已重下一次仍不匹配）：" + CefRuntime.ArchiveUrl(a)
+                    + CefRuntime.Sha1EscapeHint());
+            }
+            return false;
         }
-        if (lastN <= 0) {
-            CefRuntime.Fail("CEF 归档下载失败（传输返回 "
-                + Convert.ToString(lastN) + "，检查网络与代理）："
-                + CefRuntime.ArchiveUrl(a)
-                + "；下载阶段：" + client.LastDownloadError()
-                + CefRuntime.DownloadEscapeHint());
-        } else if (transferred) {
-            CefRuntime.Fail("CEF 归档 SHA-1 校验失败（期望 " + a.sha1
-                + "，已重下一次仍不匹配）：" + CefRuntime.ArchiveUrl(a)
-                + CefRuntime.Sha1EscapeHint());
-        }
-        return false;
     }
 
     // 下载进度（"已收/总计" 字节），未在下载时返回 ""。
