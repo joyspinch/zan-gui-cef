@@ -1,0 +1,17 @@
+{
+  "cef_browser_model": {
+    "arc": true,
+    "out": "tests/conformance/cef_browser_model.out",
+    "src": "tests/conformance/cef_browser_model.zan"
+  },
+  "cef_runtime_index": {
+    "arc": true,
+    "out": "tests/conformance/cef_runtime_index.out",
+    "src": "tests/conformance/cef_runtime_index.zan"
+  },
+  "gui_cef_profile": {
+    "arc": true,
+    "out": "tests/conformance/gui_cef_profile.out",
+    "src": "tests/conformance/gui_cef_profile.zan"
+  }
+}
