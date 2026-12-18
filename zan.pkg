@@ -5,14 +5,15 @@ description = "Chromium Embedded Framework (CEF) browser component for Zan.Gui w
 author = "Zan Team"
 license = "MIT"
 catalog = "Zan.Gui.Cef"
+capabilities = ["Clipboard", "File", "Native", "Net", "Process", "Registry"]
 
 [dependencies]
-Zan.Desktop = "^1.0.0"
-Zan.Diagnostics = "^1.0.0"
-Zan.Gui = "^1.0.0"
-Zan.Gui.Browser = "^1.0.0"
-Zan.Gui.Markup = "^1.0.0"
-Zan.IO = "^1.0.0"
-Zan.Json = "^1.0.0"
-Zan.Net = "^1.0.0"
-Zan.Security = "^1.0.0"
+Zan.Desktop = { version = "^1.0.0", source = "github:joyspinch/zan-desktop#main" }
+Zan.Diagnostics = { version = "^1.0.0", source = "github:joyspinch/zan-diagnostics#main" }
+Zan.Gui = { version = "^1.0.0", source = "github:joyspinch/zan-gui#main" }
+Zan.Gui.Browser = { version = "^1.0.0", source = "github:joyspinch/zan-gui-browser#main" }
+Zan.Gui.Markup = { version = "^1.0.0", source = "github:joyspinch/zan-gui-markup#main" }
+Zan.IO = { version = "^1.0.0", source = "github:joyspinch/zan-io#main" }
+Zan.Json = { version = "^1.0.0", source = "github:joyspinch/zan-json#main" }
+Zan.Net = { version = "^1.0.0", source = "github:joyspinch/zan-net#main" }
+Zan.Security = { version = "^1.0.0", source = "github:joyspinch/zan-security#main" }
