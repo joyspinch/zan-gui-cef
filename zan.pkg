@@ -5,7 +5,7 @@ description = "Chromium Embedded Framework (CEF) browser component for Zan.Gui w
 author = "Zan Team"
 license = "MIT"
 catalog = "Zan.Gui.Cef"
-capabilities = ["Clipboard", "File", "Native", "Net", "Process", "Registry"]
+capabilities = ["Clipboard", "File", "Native", "Net", "Process"]
 
 [dependencies]
 Zan.Desktop = { version = "^1.0.0", source = "github:joyspinch/zan-desktop#main" }
