@@ -247,8 +247,12 @@ public class CefPlatform {
         CefPlatform.EnsureMacArgv();
         NativeMemory.Write<int>(argsPtr + (nint)layout.OffMainArgsArgc, CefPlatform.sPosixArgc);
         NativeMemory.Write<nint>(argsPtr + (nint)layout.OffMainArgsArgv, CefPlatform.sPosixArgvPtrs);
-        #else
+        #elif LINUX
         CefPlatform.EnsureLinuxArgv();
+        NativeMemory.Write<int>(argsPtr + (nint)layout.OffMainArgsArgc, CefPlatform.sPosixArgc);
+        NativeMemory.Write<nint>(argsPtr + (nint)layout.OffMainArgsArgv, CefPlatform.sPosixArgvPtrs);
+        #else
+        CefPlatform.BuildFallbackArgv();
         NativeMemory.Write<int>(argsPtr + (nint)layout.OffMainArgsArgc, CefPlatform.sPosixArgc);
         NativeMemory.Write<nint>(argsPtr + (nint)layout.OffMainArgsArgv, CefPlatform.sPosixArgvPtrs);
         #endif
@@ -424,7 +428,7 @@ public class CefPlatform {
         if (ph < 1.0) { ph = 1.0; }
         CefPlatform.MacNsSetFrame(wnd, px, top, pw, ph);
         CefPlatform.MacEnsureAboveCanvas(wnd);
-        #else
+        #elif LINUX
         nint dpy = CefPlatform.LinuxGetXDisplay(libCef);
         if (dpy != (nint)0 && CefPlatform.EnsureX11() && CefPlatform.sFnXMoveResize != (nint)0) {
             NativeMemory.InvokeWithCC<int>("c", CefPlatform.sFnXMoveResize, dpy, (ulong)wnd, x, y, (uint)w, (uint)h);
@@ -442,7 +446,7 @@ public class CefPlatform {
         #elif MACOS
         CefPlatform.MacNsSetBool(wnd, "setHidden:", !visible);
         if (visible) { CefPlatform.MacEnsureAboveCanvas(wnd); }
-        #else
+        #elif LINUX
         nint dpy = CefPlatform.LinuxGetXDisplay(libCef);
         if (dpy != (nint)0 && CefPlatform.EnsureX11()) {
             nint fnOp = visible ? CefPlatform.sFnXMapWindow : CefPlatform.sFnXUnmapWindow;
