@@ -620,7 +620,20 @@ public partial class CefRuntime {
                 + "，且索引兜底也失败：" + detail);
             return null;
         }
-        string text = File.ReadAllText(indexPath);
+        long idxSize = File.GetSize64(indexPath);
+        if (idxSize <= 0L || idxSize > 16777216L) {
+            CefRuntime.Fail("内置表里没有 " + plat + "/" + prefix
+                + "，且索引兜底也失败：CEF 构建索引大小异常");
+            return null;
+        }
+        string text = "";
+        try {
+            text = File.ReadAllText(indexPath);
+        } catch (Exception _ex) {
+            CefRuntime.Fail("内置表里没有 " + plat + "/" + prefix
+                + "，且索引兜底也失败：无法读取 CEF 构建索引");
+            return null;
+        }
         if (text.Length == 0) {
             CefRuntime.Fail("内置表里没有 " + plat + "/" + prefix
                 + "，且索引兜底也失败：CEF 构建索引为空");
