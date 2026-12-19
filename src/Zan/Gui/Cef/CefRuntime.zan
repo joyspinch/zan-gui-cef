@@ -61,7 +61,7 @@ public partial class CefRuntime {
         #else
         return "windows64";
         #endif
-        #elif LINUX
+        #elif LINUX && !ANDROID && !OHOS
         #if ARM64
         return "linuxarm64";
         #else
