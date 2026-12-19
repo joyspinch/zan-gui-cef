@@ -73,7 +73,7 @@ public class CefPlatform {
     private static nint sFnCgPathRelease = (nint)0;
     #endif
 
-    #if LINUX
+    #if LINUX && !ANDROID && !OHOS
     private static nint sX11Lib = (nint)0;
     private static nint sFnXMoveResize = (nint)0;
     private static nint sFnXMapWindow = (nint)0;
@@ -247,7 +247,7 @@ public class CefPlatform {
         CefPlatform.EnsureMacArgv();
         NativeMemory.Write<int>(argsPtr + (nint)layout.OffMainArgsArgc, CefPlatform.sPosixArgc);
         NativeMemory.Write<nint>(argsPtr + (nint)layout.OffMainArgsArgv, CefPlatform.sPosixArgvPtrs);
-        #elif LINUX
+        #elif LINUX && !ANDROID && !OHOS
         CefPlatform.EnsureLinuxArgv();
         NativeMemory.Write<int>(argsPtr + (nint)layout.OffMainArgsArgc, CefPlatform.sPosixArgc);
         NativeMemory.Write<nint>(argsPtr + (nint)layout.OffMainArgsArgv, CefPlatform.sPosixArgvPtrs);
@@ -259,7 +259,7 @@ public class CefPlatform {
     }
 
     public static void ReleaseArgvCache() {
-        #if LINUX
+        #if !WINDOWS
         if (CefPlatform.sPosixArgvStorage != (nint)0) {
             NativeMemory.Free(CefPlatform.sPosixArgvStorage);
             CefPlatform.sPosixArgvStorage = (nint)0;
@@ -308,10 +308,10 @@ public class CefPlatform {
     }
     #endif
 
-    #if LINUX
+    #if LINUX && !ANDROID && !OHOS
     private static void EnsureLinuxArgv() {
         if (CefPlatform.sPosixArgc > 0 && CefPlatform.sPosixArgvPtrs != (nint)0) { return; }
-        if (!File.Exists("/proc/self/cmdline")) {
+        if (!File.Exists("/proc/self/cmdline") || File.GetSize64("/proc/self/cmdline") > 65536L) {
             CefPlatform.BuildFallbackArgv();
             return;
         }
@@ -428,7 +428,7 @@ public class CefPlatform {
         if (ph < 1.0) { ph = 1.0; }
         CefPlatform.MacNsSetFrame(wnd, px, top, pw, ph);
         CefPlatform.MacEnsureAboveCanvas(wnd);
-        #elif LINUX
+        #elif LINUX && !ANDROID && !OHOS
         nint dpy = CefPlatform.LinuxGetXDisplay(libCef);
         if (dpy != (nint)0 && CefPlatform.EnsureX11() && CefPlatform.sFnXMoveResize != (nint)0) {
             NativeMemory.InvokeWithCC<int>("c", CefPlatform.sFnXMoveResize, dpy, (ulong)wnd, x, y, (uint)w, (uint)h);
@@ -446,7 +446,7 @@ public class CefPlatform {
         #elif MACOS
         CefPlatform.MacNsSetBool(wnd, "setHidden:", !visible);
         if (visible) { CefPlatform.MacEnsureAboveCanvas(wnd); }
-        #elif LINUX
+        #elif LINUX && !ANDROID && !OHOS
         nint dpy = CefPlatform.LinuxGetXDisplay(libCef);
         if (dpy != (nint)0 && CefPlatform.EnsureX11()) {
             nint fnOp = visible ? CefPlatform.sFnXMapWindow : CefPlatform.sFnXUnmapWindow;
@@ -533,7 +533,7 @@ public class CefPlatform {
         return count;
     }
 
-    #if LINUX
+    #if LINUX && !ANDROID && !OHOS
     private static nint LinuxGetXDisplay(nint libCef) {
         if (libCef == (nint)0) { return (nint)0; }
         nint fn = Interop.Symbol(libCef, "cef_get_xdisplay");
