@@ -620,7 +620,12 @@ public partial class CefRuntime {
                 + "，且索引兜底也失败：" + detail);
             return null;
         }
-        long idxSize = File.GetSize64(indexPath);
+        long idxSize = 0L;
+        try {
+            if (File.Exists(indexPath)) { idxSize = File.GetSize64(indexPath); }
+        } catch (Exception _ex) {
+            idxSize = -1L;
+        }
         if (idxSize <= 0L || idxSize > 16777216L) {
             CefRuntime.Fail("内置表里没有 " + plat + "/" + prefix
                 + "，且索引兜底也失败：CEF 构建索引大小异常");
