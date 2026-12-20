@@ -61,11 +61,19 @@ public class CefHost {
 
     // 读运行时目录里的就绪标记，得到其 CEF 版本（读不到为 ""）。
     // driver 变体（109 / 最新）按它来挑。
+    private const long MaxMarkerBytes = 65536L;
+
     public static string MarkerVersion(string dir) {
         if (dir == null || dir == "") { return ""; }
         string p = dir + "/" + CefHost.ReadyMarker();
         if (!File.Exists(p)) { return ""; }
-        return File.ReadAllText(p).Trim();
+        try {
+            long sz = File.GetSize64(p);
+            if (sz < 0L || sz > CefHost.MaxMarkerBytes) { return ""; }
+            return File.ReadAllText(p).Trim();
+        } catch (Exception _ex) {
+            return "";
+        }
     }
 
     // 能同时开的实例数（profile 槽位上限）。

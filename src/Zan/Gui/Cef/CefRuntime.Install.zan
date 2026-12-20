@@ -211,7 +211,13 @@ public partial class CefRuntime {
         }
         string p = CefRuntime.DownloadDir() + "/" + fileName + ".progress";
         if (!File.Exists(p)) { return ""; }
-        return File.ReadAllText(p).Trim();
+        try {
+            long sz = File.GetSize64(p);
+            if (sz < 0L || sz > 65536L) { return ""; }
+            return File.ReadAllText(p).Trim();
+        } catch (Exception _ex) {
+            return "";
+        }
     }
 
     // 解压 .tar.bz2 归档到运行时目录并打上就绪标记：归档里
