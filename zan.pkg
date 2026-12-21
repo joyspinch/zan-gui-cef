@@ -3,7 +3,7 @@ namespace_root = "Zan.Gui.Cef"
 version = "1.0.0"
 description = "Chromium Embedded Framework (CEF) browser component for Zan.Gui with cookie, automation, and fingerprinting support"
 author = "Zan Team"
-license = "MIT"
+license = "LicenseRef-Zan-MIT-Custom"
 catalog = "Zan.Gui.Cef"
 capabilities = ["Clipboard", "File", "Native", "Net", "Process"]
 
