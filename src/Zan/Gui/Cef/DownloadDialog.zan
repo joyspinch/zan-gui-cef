@@ -317,3 +317,16 @@ public class DownloadDialog : ChildWindow {
         return DownloadStage.Text(this.job.Stage());
     }
 }
+
+internal class DownloadDialogRelay {
+    private weak DownloadDialog owner;
+
+    internal DownloadDialogRelay(DownloadDialog owner) {
+        this.owner = owner;
+    }
+
+    internal void Cancel() {
+        DownloadDialog dlg = this.owner;
+        if (dlg != null) { dlg.OnCancel(); }
+    }
+}

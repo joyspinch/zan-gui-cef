@@ -1053,17 +1053,24 @@ public class CefEngine {
     // --------------------------------------------------------- CDP 与弹窗
 
     private static string EscapeJsonString(string s) {
-        StringBuilder sb = new StringBuilder();
+        StringBuilder sb = new StringBuilder(s.Length + 8);
         sb.Append("\"");
+        int segStart = 0;
         for (int i = 0; i < s.Length; i = i + 1) {
             int c = s[i] & 255;
-            if (c == 34) { sb.Append("\\\""); }
-            else if (c == 92) { sb.Append("\\\\"); }
-            else if (c == 10) { sb.Append("\\n"); }
-            else if (c == 13) { sb.Append("\\r"); }
-            else if (c == 9) { sb.Append("\\t"); }
-            else { sb.Append(s.Substring(i, 1)); }
+            string esc = null;
+            if (c == 34) { esc = "\\\""; }
+            else if (c == 92) { esc = "\\\\"; }
+            else if (c == 10) { esc = "\\n"; }
+            else if (c == 13) { esc = "\\r"; }
+            else if (c == 9) { esc = "\\t"; }
+            if (esc != null) {
+                if (i > segStart) { sb.Append(s, segStart, i - segStart); }
+                sb.Append(esc);
+                segStart = i + 1;
+            }
         }
+        if (segStart < s.Length) { sb.Append(s, segStart, s.Length - segStart); }
         sb.Append("\"");
         return sb.ToString();
     }
