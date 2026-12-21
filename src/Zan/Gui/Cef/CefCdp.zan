@@ -87,7 +87,13 @@ public class CefCdp {
         int id = browser.SendCdp(method, paramsJson != null ? paramsJson : "{}");
         if (id != 0 && onResult != null) {
             if (pending.Count >= CefCdp.MaxPendingReplies) {
-                pending.RemoveAt(0);
+                int keep = CefCdp.MaxPendingReplies - 64;
+                for (int k = 0; k < keep; k = k + 1) {
+                    pending[k] = pending[k + 64];
+                }
+                for (int k = pending.Count - 1; k >= keep; k = k - 1) {
+                    pending.RemoveAt(k);
+                }
             }
             pending.Add(new CdpPendingReply(id, onResult));
         }

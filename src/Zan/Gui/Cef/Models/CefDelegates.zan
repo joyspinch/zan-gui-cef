@@ -1,0 +1,5 @@
+namespace Zan.Gui.Cef;
+
+// CEF CDP 事件与弹窗回调委托集。
+public delegate void CdpEventFn(string json);
+public delegate void CefPopupFn(string url);
