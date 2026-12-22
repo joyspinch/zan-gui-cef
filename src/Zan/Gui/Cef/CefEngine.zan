@@ -192,8 +192,11 @@ public class CefEngine {
         if (s == null || s == "") { return; }
         nint cstr = CefPlatform.AllocCString(s);
         if (cstr == (nint)0) { return; }
-        NativeMemory.InvokeWithCC<int>("c", CefEngine.sFnUtf8ToUtf16, cstr, (long)s.Length, dstPtr);
-        NativeMemory.Free(cstr);
+        try {
+            NativeMemory.InvokeWithCC<int>("c", CefEngine.sFnUtf8ToUtf16, cstr, (long)s.Length, dstPtr);
+        } finally {
+            NativeMemory.Free(cstr);
+        }
     }
 
     private static void ClearCefString(nint strPtr) {
@@ -210,19 +213,21 @@ public class CefEngine {
         nint u8 = NativeMemory.Alloc(CefAbiLayout.SizeCefString);
         if (u8 == (nint)0) { return ""; }
         NativeMemory.Fill(u8, 0, CefAbiLayout.SizeCefString);
-        string res = "";
-        int ok = NativeMemory.InvokeWithCC<int>("c", CefEngine.sFnUtf16ToUtf8, rawStr, rawLen, u8);
-        if (ok != 0) {
-            nint u8Str = NativeMemory.Read<nint>(u8 + (nint)CefAbiLayout.OffCefStringStr);
-            long u8Len = NativeMemory.Read<long>(u8 + (nint)CefAbiLayout.OffCefStringLength);
-            if (u8Str != (nint)0 && u8Len > 0L) {
-                int n = u8Len > 1048576L ? 1048576 : (int)u8Len;
-                res = NativeMemory.GetString(u8Str, 0, n);
+        try {
+            int ok = NativeMemory.InvokeWithCC<int>("c", CefEngine.sFnUtf16ToUtf8, rawStr, rawLen, u8);
+            if (ok != 0) {
+                nint u8Str = NativeMemory.Read<nint>(u8 + (nint)CefAbiLayout.OffCefStringStr);
+                long u8Len = NativeMemory.Read<long>(u8 + (nint)CefAbiLayout.OffCefStringLength);
+                if (u8Str != (nint)0 && u8Len > 0L) {
+                    int n = u8Len > 1048576L ? 1048576 : (int)u8Len;
+                    return NativeMemory.GetString(u8Str, 0, n);
+                }
             }
+            return "";
+        } finally {
+            NativeMemory.InvokeWithCC<void>("c", CefEngine.sFnUtf8Clear, u8);
+            NativeMemory.Free(u8);
         }
-        NativeMemory.InvokeWithCC<void>("c", CefEngine.sFnUtf8Clear, u8);
-        NativeMemory.Free(u8);
-        return res;
     }
 
     private static string ReadUserfreeCefString(nint strPtr) {
@@ -630,10 +635,12 @@ public class CefEngine {
         CefEngine.EnsureAppStruct();
         nint argsPtr = NativeMemory.Alloc(CefEngine.sLayout.SizeMainArgs);
         if (argsPtr == (nint)0) { return -1; }
-        CefPlatform.FillMainArgs(argsPtr, CefEngine.sLayout);
-        int code = NativeMemory.InvokeWithCC<int>("c", CefEngine.sFnExecuteProcess, argsPtr, CefEngine.sAppPtr, (nint)0);
-        NativeMemory.Free(argsPtr);
-        return code;
+        try {
+            CefPlatform.FillMainArgs(argsPtr, CefEngine.sLayout);
+            return NativeMemory.InvokeWithCC<int>("c", CefEngine.sFnExecuteProcess, argsPtr, CefEngine.sAppPtr, (nint)0);
+        } finally {
+            NativeMemory.Free(argsPtr);
+        }
     }
 
     public static bool Init(string runtimeDir, string cefVersion, string cachePath,
@@ -802,18 +809,21 @@ public class CefEngine {
             return 0;
         }
 
-        CefPlatform.FillWindowInfo(wiPtr, l, parent, x, y, w, h);
-        NativeMemory.Fill(bsPtr, 0, l.SizeBrowserSettings);
-        NativeMemory.Write<long>(bsPtr, (long)l.SizeBrowserSettings);
-        CefEngine.SetCefString(urlPtr, (url != null && url != "") ? url : "about:blank");
-
-        nint browser = NativeMemory.InvokeWithCC<nint>("c", CefEngine.sFnCreateBrowserSync,
-            wiPtr, slot.ClientPtr, urlPtr, bsPtr, (nint)0, (nint)0);
-
-        CefEngine.ClearCefString(urlPtr);
-        NativeMemory.Free(urlPtr);
-        NativeMemory.Free(bsPtr);
-        NativeMemory.Free(wiPtr);
+        NativeMemory.Fill(urlPtr, 0, CefAbiLayout.SizeCefString);
+        nint browser = (nint)0;
+        try {
+            CefPlatform.FillWindowInfo(wiPtr, l, parent, x, y, w, h);
+            NativeMemory.Fill(bsPtr, 0, l.SizeBrowserSettings);
+            NativeMemory.Write<long>(bsPtr, (long)l.SizeBrowserSettings);
+            CefEngine.SetCefString(urlPtr, (url != null && url != "") ? url : "about:blank");
+            browser = NativeMemory.InvokeWithCC<nint>("c", CefEngine.sFnCreateBrowserSync,
+                wiPtr, slot.ClientPtr, urlPtr, bsPtr, (nint)0, (nint)0);
+        } finally {
+            CefEngine.ClearCefString(urlPtr);
+            NativeMemory.Free(urlPtr);
+            NativeMemory.Free(bsPtr);
+            NativeMemory.Free(wiPtr);
+        }
 
         if (browser == (nint)0) {
             slot.Used = false;

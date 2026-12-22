@@ -258,6 +258,10 @@ internal class CefPlatform {
         #endif
     }
 
+    #if !WINDOWS
+    private static bool sOwnsPosixArgvPtrs = false;
+    #endif
+
     public static void ReleaseArgvCache() {
         #if !WINDOWS
         if (CefPlatform.sPosixArgvStorage != (nint)0) {
@@ -265,9 +269,12 @@ internal class CefPlatform {
             CefPlatform.sPosixArgvStorage = (nint)0;
         }
         if (CefPlatform.sPosixArgvPtrs != (nint)0) {
-            NativeMemory.Free(CefPlatform.sPosixArgvPtrs);
+            if (CefPlatform.sOwnsPosixArgvPtrs) {
+                NativeMemory.Free(CefPlatform.sPosixArgvPtrs);
+            }
             CefPlatform.sPosixArgvPtrs = (nint)0;
         }
+        CefPlatform.sOwnsPosixArgvPtrs = false;
         CefPlatform.sPosixArgc = 0;
         #endif
     }
@@ -288,6 +295,7 @@ internal class CefPlatform {
                     if (ac > 0 && av != (nint)0) {
                         CefPlatform.sPosixArgc = ac;
                         CefPlatform.sPosixArgvPtrs = av;
+                        CefPlatform.sOwnsPosixArgvPtrs = false;
                         return;
                     }
                 }
@@ -300,10 +308,18 @@ internal class CefPlatform {
     #if !WINDOWS
     private static void BuildFallbackArgv() {
         if (CefPlatform.sPosixArgvStorage != (nint)0) { return; }
-        CefPlatform.sPosixArgvStorage = CefPlatform.AllocCString("zan");
-        CefPlatform.sPosixArgvPtrs = NativeMemory.Alloc(16);
-        NativeMemory.Write<nint>(CefPlatform.sPosixArgvPtrs, CefPlatform.sPosixArgvStorage);
-        NativeMemory.Write<nint>(CefPlatform.sPosixArgvPtrs + (nint)8, (nint)0);
+        nint storage = CefPlatform.AllocCString("zan");
+        nint ptrs = NativeMemory.Alloc(16);
+        if (storage == (nint)0 || ptrs == (nint)0) {
+            if (storage != (nint)0) { NativeMemory.Free(storage); }
+            if (ptrs != (nint)0) { NativeMemory.Free(ptrs); }
+            return;
+        }
+        NativeMemory.Write<nint>(ptrs, storage);
+        NativeMemory.Write<nint>(ptrs + (nint)8, (nint)0);
+        CefPlatform.sPosixArgvStorage = storage;
+        CefPlatform.sPosixArgvPtrs = ptrs;
+        CefPlatform.sOwnsPosixArgvPtrs = true;
         CefPlatform.sPosixArgc = 1;
     }
     #endif
@@ -344,6 +360,7 @@ internal class CefPlatform {
         NativeMemory.Write<nint>(ptrs + (nint)(argc * 8), (nint)0);
         CefPlatform.sPosixArgvStorage = storage;
         CefPlatform.sPosixArgvPtrs = ptrs;
+        CefPlatform.sOwnsPosixArgvPtrs = true;
         CefPlatform.sPosixArgc = argc;
     }
     #endif
