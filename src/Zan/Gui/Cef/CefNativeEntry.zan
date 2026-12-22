@@ -3,7 +3,7 @@ using Zan.Gui.Browser;
 
 namespace Zan.Gui.Cef;
 
-public class CefNativeEntry : BrowserNativeEntry {
+internal class CefNativeEntry : BrowserNativeEntry {
     public weak CefBrowser cef;
     int nativeHandle;
 

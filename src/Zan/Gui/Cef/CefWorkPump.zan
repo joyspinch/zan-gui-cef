@@ -5,7 +5,7 @@ using Zan.Gui.Browser;
 namespace Zan.Gui.Cef;
 
 // Binds CEF root-turn gating, process pumping, and async close tracking onto BrowserNativeLoop.
-public class CefWorkPump : IBrowserWorkPump {
+internal class CefWorkPump : IBrowserWorkPump {
     CefWorkLoop workLoop;
     List<int> closing;
 

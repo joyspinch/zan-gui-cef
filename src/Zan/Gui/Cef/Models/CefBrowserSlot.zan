@@ -6,7 +6,7 @@ namespace Zan.Gui.Cef;
 // 6 个 CEF 回调结构体（client / life / load / display / focus / observer）连续存放在
 // 单块原生内存中，每个结构体尾部紧跟 8 字节槽位索引 tag（CEF 只读取 [0, base.size)），
 // 使全部 [UnmanagedCallersOnly] 回调能 O(1) 反查所属浏览器槽位。
-public class CefBrowserSlot {
+internal class CefBrowserSlot {
     public const int MaxCdpQueue = 512;
 
     public bool Used;

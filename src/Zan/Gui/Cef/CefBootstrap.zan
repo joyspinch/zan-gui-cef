@@ -22,7 +22,7 @@ namespace Zan.Gui.Cef;
 // </code>
 // 想避免「主程序被当 helper 再跑一遍」，用
 // <see cref="StartAsyncWithHelper"/> 指定一个独立的 helper 可执行文件。
-public class CefBootstrap {
+internal class CefBootstrap {
     [DllImport("crt", EntryPoint = "exit")]
     public static extern void CrtExit(int code);
 

@@ -9,7 +9,7 @@ namespace Zan.Gui.Cef;
 // - Windows：LoadLibraryExA(LOAD_WITH_ALTERED_SEARCH_PATH) / GetModuleHandleA / SetWindowPos / ShowWindow / HRGN 裁剪
 // - Linux：dlopen(RTLD_NOW|RTLD_GLOBAL) / /proc/self/cmdline / X11 XMoveResizeWindow / XMapWindow / XUnmapWindow
 // - macOS：dlopen(RTLD_NOW|RTLD_GLOBAL) / _NSGetArgc|_NSGetArgv / libobjc NSView & NSApplication CrAppProtocol / CAShapeLayer 裁剪
-public class CefPlatform {
+internal class CefPlatform {
     private const uint LoadWithAlteredSearchPath = 8U;
     private const uint SwpNoZOrder = 4U;
     private const uint SwpNoActivate = 16U;
