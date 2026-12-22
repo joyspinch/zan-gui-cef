@@ -152,7 +152,7 @@ public class CefPlatform {
 
     public static string LibCefPath(string runtimeDir) {
         #if WINDOWS
-        return runtimeDir + "\\Release\\libcef.dll";
+        return Path.Combine(Path.Combine(runtimeDir, "Release"), "libcef.dll");
         #elif MACOS
         return runtimeDir + "/Release/Chromium Embedded Framework.framework/Chromium Embedded Framework";
         #else
