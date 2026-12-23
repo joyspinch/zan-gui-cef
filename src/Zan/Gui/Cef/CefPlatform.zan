@@ -763,21 +763,6 @@ internal class CefPlatform {
         }
     }
 
-    private static bool MacEnsureCg() {
-        if (CefPlatform.sCgLib != (nint)0) { return true; }
-        nint lib = CefPlatform.LoadLibraryGlobal("/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics");
-        if (lib == (nint)0) { return false; }
-        nint c = Interop.Symbol(lib, "CGPathCreateMutable");
-        nint a = Interop.Symbol(lib, "CGPathAddRect");
-        nint r = Interop.Symbol(lib, "CGPathRelease");
-        if (c == (nint)0 || a == (nint)0 || r == (nint)0) { return false; }
-        if (CefPlatform.LoadLibraryGlobal("/System/Library/Frameworks/QuartzCore.framework/QuartzCore") == (nint)0) { return false; }
-        CefPlatform.sCgLib = lib;
-        CefPlatform.sFnCgPathCreate = c;
-        CefPlatform.sFnCgPathAddRect = a;
-        CefPlatform.sFnCgPathRelease = r;
-        return true;
-    }
 
     private static bool MacApplyClip(CefBrowserSlot slot, nint wnd, string spec) {
         if (wnd == (nint)0 || !CefPlatform.MacEnsureObjc()) { return true; }
