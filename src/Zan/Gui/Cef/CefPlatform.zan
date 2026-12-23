@@ -1,7 +1,6 @@
 using System;
 using System.IO;
 using System.Diagnostics;
-using Zan.Diagnostics;
 
 namespace Zan.Gui.Cef;
 
@@ -169,7 +168,7 @@ internal class CefPlatform {
         if (runtimeDir == null || runtimeDir == "") { return; }
         string libsDir = runtimeDir + "/Release/Chromium Embedded Framework.framework/Libraries";
         if (!Directory.Exists(libsDir)) { return; }
-        string selfExe = ProcessHost.SelfExe();
+        string selfExe = Environment.ProcessPath;
         CefPlatform.LinkMacBareBinaryLibsForExe(libsDir, selfExe);
         if (helperPath != null && helperPath != "" && helperPath != selfExe) {
             CefPlatform.LinkMacBareBinaryLibsForExe(libsDir, helperPath);

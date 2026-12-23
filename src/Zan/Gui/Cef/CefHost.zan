@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using Zan.Diagnostics;
 
 namespace Zan.Gui.Cef;
 
@@ -153,7 +152,7 @@ public class CefHost {
     // 散列前先归一（\ → /、A-Z → a-z）。
     public static int PreferredSlot(int max) {
         if (max <= 0) { return 1; }
-        string exe = ProcessHost.SelfExe();
+        string exe = Environment.ProcessPath;
         if (exe == null) { exe = ""; }
         int hash = 0;
         for (int i = 0; i < exe.Length; i = i + 1) {
@@ -180,7 +179,7 @@ public class CefHost {
     // 包带独立 helper 包（Contents/Frameworks/&lt;名&gt; Helper.app，标了
     // LSUIElement），有它就走它。
     public static string DefaultHelper() {
-        string self = ProcessHost.SelfExe();
+        string self = Environment.ProcessPath;
         string bundled = CefHost.MacHelperFor(self);
         if (bundled != "") { return bundled; }
         return self;

@@ -2,7 +2,6 @@ using System;
 using System.IO;
 using Zan.IO.Compression;
 using Zan.Json;
-using Zan.Diagnostics;
 using Zan.Desktop.Management;
 using Zan.Net.Http.Client;
 using Zan.Net.External;
@@ -189,24 +188,24 @@ public partial class CefRuntime {
         string custom = CefOptions.CacheRoot();
         if (custom != "") { return CefRuntime.Slashes(custom); }
         #if WINDOWS
-        string local = ProcessHost.Env("LOCALAPPDATA");
-        if (local == "") { local = ProcessHost.Env("TEMP"); }
-        if (local == "") { local = ProcessHost.Env("TMP"); }
-        if (local == "") { local = ProcessHost.Env("USERPROFILE"); }
+        string local = (Environment.GetEnvironmentVariable("LOCALAPPDATA") ?? "");
+        if (local == "") { local = (Environment.GetEnvironmentVariable("TEMP") ?? ""); }
+        if (local == "") { local = (Environment.GetEnvironmentVariable("TMP") ?? ""); }
+        if (local == "") { local = (Environment.GetEnvironmentVariable("USERPROFILE") ?? ""); }
         if (local == "") {
-            string sysRoot = ProcessHost.Env("SystemRoot");
+            string sysRoot = (Environment.GetEnvironmentVariable("SystemRoot") ?? "");
             if (sysRoot != "") { local = sysRoot + "/Temp"; }
         }
         if (local == "") { local = "."; }
         return CefRuntime.Slashes(local) + "/Zan/cef";
         #elif MACOS
-        string home = ProcessHost.Env("HOME");
+        string home = (Environment.GetEnvironmentVariable("HOME") ?? "");
         if (home == "") { home = "/tmp"; }
         return CefRuntime.Slashes(home) + "/Library/Caches/Zan/cef";
         #else
-        string xdg = ProcessHost.Env("XDG_CACHE_HOME");
+        string xdg = (Environment.GetEnvironmentVariable("XDG_CACHE_HOME") ?? "");
         if (xdg == "") {
-            string home2 = ProcessHost.Env("HOME");
+            string home2 = (Environment.GetEnvironmentVariable("HOME") ?? "");
             if (home2 == "") { home2 = "/tmp"; }
             xdg = CefRuntime.Slashes(home2) + "/.cache";
         }

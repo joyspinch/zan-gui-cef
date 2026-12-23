@@ -1,7 +1,6 @@
 using System;
 using System.IO;
 using System.Text;
-using Zan.Diagnostics;
 
 namespace Zan.Gui.Cef;
 
@@ -57,7 +56,7 @@ public class CefEngine {
     }
 
     private static bool LogEnabled() {
-        string v = ProcessHost.Env("ZAN_CEF_LOG");
+        string v = (Environment.GetEnvironmentVariable("ZAN_CEF_LOG") ?? "");
         return v != null && v != "" && v != "0";
     }
 
@@ -677,7 +676,7 @@ public class CefEngine {
 
         string profile = cachePath != null ? cachePath : "";
         if (CefEngine.LogEnabled()) {
-            string lf = ProcessHost.Env("ZAN_CEF_LOG_FILE");
+            string lf = (Environment.GetEnvironmentVariable("ZAN_CEF_LOG_FILE") ?? "");
             string logPath = (lf != null && lf != "") ? lf : ((profile != "" ? profile : runtimeDir) + "/cef_debug.log");
             CefEngine.SetCefString(settingsPtr + (nint)l.OffSettingsLogFile, logPath);
             NativeMemory.Write<int>(settingsPtr + (nint)l.OffSettingsLogSeverity, CefAbiLayout.LogSeverityVerbose);

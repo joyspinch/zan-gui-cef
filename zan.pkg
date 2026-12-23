@@ -9,7 +9,6 @@ capabilities = ["Clipboard", "File", "Native", "Net", "Process"]
 
 [dependencies]
 Zan.Desktop = { version = "^1.0.0", source = "github:joyspinch/zan-desktop#main" }
-Zan.Diagnostics = { version = "^1.0.0", source = "github:joyspinch/zan-diagnostics#main" }
 Zan.Gui = { version = "^1.0.0", source = "github:joyspinch/zan-gui#main" }
 Zan.Gui.Browser = { version = "^1.0.0", source = "github:joyspinch/zan-gui-browser#main" }
 Zan.Gui.Markup = { version = "^1.0.0", source = "github:joyspinch/zan-gui-markup#main" }

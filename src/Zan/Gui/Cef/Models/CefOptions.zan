@@ -1,5 +1,4 @@
 using System;
-using Zan.Diagnostics;
 using Zan.Desktop.Management;
 
 namespace Zan.Gui.Cef;
@@ -112,7 +111,7 @@ public class CefOptions {
     public static string Pick(string configured, string envName) {
         if (configured != null && configured != "") { return configured; }
         if (envName == null || envName == "") { return ""; }
-        string v = ProcessHost.Env(envName);
+        string v = (Environment.GetEnvironmentVariable(envName) ?? "");
         return v != null ? v : "";
     }
 
@@ -160,7 +159,7 @@ public class CefOptions {
     // 它。未关闭配置时，环境变量为 0 才会关闭。
     public static bool DownloadUi() {
         if (!CefOptions.Current().downloadUi) { return false; }
-        return ProcessHost.Env("ZAN_CEF_DOWNLOAD_UI") != "0";
+        return (Environment.GetEnvironmentVariable("ZAN_CEF_DOWNLOAD_UI") ?? "") != "0";
     }
 
     // 两处开关拼在一起（环境变量在前，配置在后，后者覆盖同名
@@ -168,7 +167,7 @@ public class CefOptions {
     // <see cref="disableDirectComposition"/> 展开成真正的开关。任一段里出现
     // 分号时整串改用分号分隔，否则带逗号的开关值会被拆开。
     public static string Switches() {
-        string all = ProcessHost.Env("ZAN_CEF_SWITCHES");
+        string all = (Environment.GetEnvironmentVariable("ZAN_CEF_SWITCHES") ?? "");
         all = CefOptions.Join(all, CefOptions.Current().switches);
         if (CefOptions.NoDcomp()) {
             all = CefOptions.Join(all, "disable-direct-composition");
@@ -187,7 +186,7 @@ public class CefOptions {
     // （配置字段优先级不变）用 ZAN_CEF_NO_DCOMP=0。
     public static bool NoDcomp() {
         if (CefOptions.Current().disableDirectComposition) { return true; }
-        string env = ProcessHost.Env("ZAN_CEF_NO_DCOMP");
+        string env = (Environment.GetEnvironmentVariable("ZAN_CEF_NO_DCOMP") ?? "");
         if (env == "0") { return false; }
         if (env != "") { return true; }
         #if WINDOWS
