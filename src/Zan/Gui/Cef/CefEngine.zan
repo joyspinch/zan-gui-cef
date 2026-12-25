@@ -380,7 +380,7 @@ public class CefEngine {
             nint fnStr = NativeMemory.Read<nint>(commandLine + (nint)CefEngine.sLayout.OffCmdGetCommandLineString);
             string line = fnStr != (nint)0 ? CefEngine.ReadUserfreeCefString(NativeMemory.InvokeWithCC<nint>("c", fnStr, commandLine)) : "";
             string ptype = CefEngine.ReadCefString(processType);
-            Console.WriteLine("[cmdline] type=" + (ptype != "" ? ptype : "browser")
+            Console.ErrorWriteLine("[cmdline] type=" + (ptype != "" ? ptype : "browser")
                 + " extra=\"" + (extra != null ? extra : "") + "\" line=" + line);
         }
     }
@@ -680,7 +680,7 @@ public class CefEngine {
             string logPath = (lf != null && lf != "") ? lf : ((profile != "" ? profile : runtimeDir) + "/cef_debug.log");
             CefEngine.SetCefString(settingsPtr + (nint)l.OffSettingsLogFile, logPath);
             NativeMemory.Write<int>(settingsPtr + (nint)l.OffSettingsLogSeverity, CefAbiLayout.LogSeverityVerbose);
-            Console.WriteLine("[zan_cef] cef log -> " + logPath);
+            Console.ErrorWriteLine("[zan_cef] cef log -> " + logPath);
         }
         if (helperPath != null && helperPath != "") {
             CefEngine.SetCefString(settingsPtr + (nint)l.OffSettingsBrowserSubprocessPath, helperPath);
