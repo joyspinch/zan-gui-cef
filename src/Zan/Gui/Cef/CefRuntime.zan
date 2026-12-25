@@ -200,13 +200,13 @@ public partial class CefRuntime {
         return CefRuntime.Slashes(local) + "/Zan/cef";
         #elif MACOS
         string home = (Environment.GetEnvironmentVariable("HOME") ?? "");
-        if (home == "") { home = "/tmp"; }
+        if (home == "") { home = Path.GetTempPath(); }
         return CefRuntime.Slashes(home) + "/Library/Caches/Zan/cef";
         #else
         string xdg = (Environment.GetEnvironmentVariable("XDG_CACHE_HOME") ?? "");
         if (xdg == "") {
             string home2 = (Environment.GetEnvironmentVariable("HOME") ?? "");
-            if (home2 == "") { home2 = "/tmp"; }
+            if (home2 == "") { home2 = Path.GetTempPath(); }
             xdg = CefRuntime.Slashes(home2) + "/.cache";
         }
         return CefRuntime.Slashes(xdg) + "/zan/cef";
