@@ -5,7 +5,7 @@ using Zan.Json;
 
 namespace Zan.Gui.Cef;
 
-// 内嵌 Chromium (CEF) 浏览器组件（Zan.Gui v2 NativeEmbed 实现）：
+// 内嵌 Chromium (CEF) 浏览器组件（Zan.Gui NativeEmbed 实现）：
 // 完整保留 CDP 自动化、Cookie、页面钩子、指纹伪装、弹窗策略、页内查找、缩放与 DevTools 能力。
 public class CefBrowser : NativeEmbed, IDisposable {
     public int handle = 0;

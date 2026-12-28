@@ -1,7 +1,7 @@
 using System;
 using Zan.Gui.Cef;
 
-namespace CefV2Test;
+namespace CefTest;
 
 public static class Program {
     public static int Main() {
@@ -31,7 +31,7 @@ public static class Program {
         browser.OnResize(0, 0, 1280, 720);
         browser.Poll();
         browser.Dispose();
-        Console.WriteLine("PASS cef_v2 (url=" + browser.CurrentUrl() + ", facades=4)");
+        Console.WriteLine("PASS cef (url=" + browser.CurrentUrl() + ", facades=4)");
         return 0;
     }
 }
