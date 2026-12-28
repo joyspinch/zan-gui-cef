@@ -1,0 +1,37 @@
+using System;
+using Zan.Gui.Cef;
+
+namespace CefV2Test;
+
+public static class Program {
+    public static int Main() {
+        CefBrowser browser = new CefBrowser();
+        if (CefBrowser.Normalize("example.com") != "https://example.com") {
+            Console.WriteLine("FAIL normalize");
+            return 1;
+        }
+        if (CefBrowser.Normalize("about:blank") != "about:blank") {
+            Console.WriteLine("FAIL scheme");
+            return 1;
+        }
+        browser.Navigate("example.com");
+        if (browser.CurrentUrl() != "https://example.com") {
+            Console.WriteLine("FAIL pending url");
+            return 1;
+        }
+        CefCdp cdp = browser.Cdp();
+        CefCookies cookies = browser.Cookies();
+        CefPage page = browser.Page();
+        CefFingerprint fp = browser.Fingerprint();
+        if (cdp == null || cookies == null || page == null || fp == null) {
+            Console.WriteLine("FAIL facades");
+            return 1;
+        }
+        browser.OnAttach((nint)0, 0, 0, 1024, 768);
+        browser.OnResize(0, 0, 1280, 720);
+        browser.Poll();
+        browser.Dispose();
+        Console.WriteLine("PASS cef_v2 (url=" + browser.CurrentUrl() + ", facades=4)");
+        return 0;
+    }
+}

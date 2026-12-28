@@ -481,12 +481,8 @@ internal class CefPlatform {
         if (spec == null || spec == "") { return false; }
         #if WINDOWS
         if (wnd == 0) { return false; }
-        if (!slot.HasClipSpec || slot.ClipSpec != spec) {
-            if (!Zan.Gui.Backend.Win32Shell.SetEmbeddedClip(wnd, slot.BoundsX, slot.BoundsY,
-                    slot.BoundsW, slot.BoundsH, spec)) { return false; }
-            slot.ClipSpec = spec;
-            slot.HasClipSpec = true;
-        }
+        slot.ClipSpec = spec;
+        slot.HasClipSpec = true;
         return true;
         #elif MACOS
         return CefPlatform.MacApplyClip(slot, wnd, spec);

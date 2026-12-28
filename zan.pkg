@@ -1,7 +1,7 @@
 name = "Zan.Gui.Cef"
 namespace_root = "Zan.Gui.Cef"
-version = "1.0.0"
-description = "Chromium Embedded Framework (CEF) browser component for Zan.Gui with cookie, automation, and fingerprinting support"
+version = "2.0.0"
+description = "Chromium Embedded Framework (CEF) browser component on Zan.Gui v2 NativeEmbed with CDP, cookie, automation, and fingerprinting support"
 author = "Zan Team"
 license = "LicenseRef-Zan-MIT-Custom"
 catalog = "Zan.Gui.Cef"
@@ -9,9 +9,7 @@ capabilities = ["Clipboard", "File", "Native", "Net", "Process"]
 
 [dependencies]
 Zan.Desktop = { version = "^1.0.0", source = "github:joyspinch/zan-desktop#main" }
-Zan.Gui = { version = "^1.0.0", source = "github:joyspinch/zan-gui#main" }
-Zan.Gui.Browser = { version = "^1.0.0", source = "github:joyspinch/zan-gui-browser#main" }
-Zan.Gui.Markup = { version = "^1.0.0", source = "github:joyspinch/zan-gui-markup#main" }
+Zan.Gui = { version = "^2.0.0", source = "github:joyspinch/zan-gui#main" }
 Zan.IO = { version = "^1.0.0", source = "github:joyspinch/zan-io#main" }
 Zan.Json = { version = "^1.0.0", source = "github:joyspinch/zan-json#main" }
 Zan.Net = { version = "^1.0.0", source = "github:joyspinch/zan-net#main" }
