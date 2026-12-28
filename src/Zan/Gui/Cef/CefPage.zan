@@ -147,7 +147,7 @@ public class CefPage {
     // 校验并规范化附加 HTTP 头 JSON 对象；非法或含 CR/LF/NUL 返回 ""。
     public static string SanitizeHeadersJson(string headersJson) {
         if (headersJson == null || headersJson == "") { return "{}"; }
-        JsonValue parsed = null;
+        JsonValue? parsed = null;
         try {
             parsed = JsonValue.Parse(headersJson);
         } catch {

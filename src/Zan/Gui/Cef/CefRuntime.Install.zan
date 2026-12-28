@@ -24,7 +24,7 @@ public partial class CefRuntime {
 
         string localPath = CefOptions.ArchivePath();
         if (localPath != "") {
-            CefArchive local = CefRuntime.ReadLocalArchive(localPath);
+            CefArchive? local = CefRuntime.ReadLocalArchive(localPath);
             if (local == null) { return ""; }
             string localDir = CefRuntime.RuntimeDir(local.cefVersion);
             if (CefRuntime.IsReady(localDir)) { return localDir; }
@@ -33,7 +33,7 @@ public partial class CefRuntime {
             }
             return localDir;
         }
-        CefArchive a = await CefRuntime.ResolveAsync();
+        CefArchive? a = await CefRuntime.ResolveAsync();
         if (a == null) { return ""; }
         string dir = CefRuntime.RuntimeDir(a.cefVersion);
         if (CefRuntime.IsReady(dir)) { return dir; }
@@ -80,7 +80,7 @@ public partial class CefRuntime {
         if (CefRuntime.Installed() != "") { return true; }
         string localPath = CefOptions.ArchivePath();
         if (localPath != "") {
-            CefArchive local = CefRuntime.ReadLocalArchive(localPath);
+            CefArchive? local = CefRuntime.ReadLocalArchive(localPath);
             if (local == null) { return false; }
             CefRuntime.pendingDir = CefRuntime.RuntimeDir(local.cefVersion);
             CefRuntime.pendingVersion = local.cefVersion;
@@ -88,13 +88,13 @@ public partial class CefRuntime {
             return CefRuntime.Install(localPath, CefRuntime.pendingDir,
                 CefRuntime.pendingVersion);
         }
-        CefArchive a = await CefRuntime.ResolveAsync();
+        CefArchive? a = await CefRuntime.ResolveAsync();
         if (a == null) { return false; }
         string dir = CefRuntime.RuntimeDir(a.cefVersion);
         CefRuntime.pendingDir = dir;
         CefRuntime.pendingVersion = a.cefVersion;
         if (CefRuntime.IsReady(dir)) { return true; }
-        CefHttpEndpoint endpoint = CefRuntime.Endpoint();
+        CefHttpEndpoint? endpoint = CefRuntime.Endpoint();
         if (endpoint == null) { return false; }
         ExternalCallPolicy archivePolicy = CefRuntime.ArchivePolicy();
         if (!ExternalTargetPolicy.IsClientAllowed(endpoint.host, endpoint.port,
@@ -110,7 +110,7 @@ public partial class CefRuntime {
         }
         Directory.CreateDirectoryRecursive(CefRuntime.DownloadDir());
         string archive = CefRuntime.DownloadDir() + "/" + a.fileName;
-        DownloadItem it = DownloadItem.FromUrl(
+        DownloadItem? it = DownloadItem.FromUrl(
             CefRuntime.ArchiveUrl(a), archive);
         if (it == null) {
             CefRuntime.Fail("CEF 归档地址异常：" + a.fileName);
@@ -165,7 +165,7 @@ public partial class CefRuntime {
         if (File.Exists(archive) && Sha1.VerifyFile(archive, a.sha1)) {
             return true;
         }
-        CefHttpEndpoint endpoint = CefRuntime.Endpoint();
+        CefHttpEndpoint? endpoint = CefRuntime.Endpoint();
         if (endpoint == null) { return false; }
         using (HttpClient client = endpoint.tls
             ? HttpClient.CreateHttps(endpoint.host, endpoint.port)

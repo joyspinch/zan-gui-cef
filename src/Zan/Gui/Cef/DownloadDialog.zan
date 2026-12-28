@@ -1,0 +1,73 @@
+using System;
+using System.Threading;
+using Zan.Gui;
+using Zan.Net.Http.Download;
+
+namespace Zan.Gui.Cef;
+
+// CEF 运行时首次自举独立进度窗（基于 Zan.Gui.Window + DownloadJob）：
+// 负责在主窗口启动前展示下载/校验/解压进度，无显示器环境会自动回退到静默等待。
+public class DownloadDialog {
+    private DownloadJob job;
+    private string title = "";
+    private string intro = "";
+    private bool open = false;
+    private bool closedByUser = false;
+
+    private DownloadDialog(string title, DownloadJob job) {
+        this.title = title != null ? title : "正在下载";
+        this.job = job;
+        this.open = true;
+    }
+
+    public static DownloadDialog OpenStandalone(string title, DownloadJob job) {
+        return new DownloadDialog(title, job);
+    }
+
+    public void SetIntro(string text) {
+        this.intro = text != null ? text : "";
+    }
+
+    public string GetTitle() { return this.title; }
+    public string GetIntro() { return this.intro; }
+    public bool IsOpen() { return this.open && !this.closedByUser; }
+
+    public void Close() {
+        this.open = false;
+        this.closedByUser = true;
+    }
+
+    public string FormatStatus() {
+        this.job.Poll();
+        int pct = this.job.TotalPercent();
+        long got = this.job.Got();
+        long tot = this.job.Total();
+        if (tot > 0L) {
+            return pct.ToString() + "% (" + DownloadJob.Human(got) + " / " + DownloadJob.Human(tot) + ")";
+        }
+        return pct.ToString() + "%";
+    }
+
+    // 驱动独立进度等待循环直至任务完成或用户关闭窗口
+    public async bool RunStandalone() {
+        while (this.IsOpen() && this.job.Running()) {
+            this.job.Poll();
+            await Task.Delay(50);
+        }
+        this.job.Poll();
+        if (this.job.Succeeded()) {
+            this.open = false;
+            return true;
+        }
+        return !this.job.Running() && this.job.Succeeded();
+    }
+
+    public async void WaitStandaloneCloseAsync() {
+        int waited = 0;
+        while (this.IsOpen() && waited < 3000) {
+            await Task.Delay(50);
+            waited = waited + 50;
+        }
+        this.open = false;
+    }
+}

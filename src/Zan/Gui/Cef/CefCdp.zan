@@ -20,7 +20,7 @@ public class CefCdp {
     public weak CefBrowser web;
     public List<CdpSubEntry> subs;  // 结构化订阅条目实体列表（唯一主表示）
     public List<CdpPendingReply> pending;  // 待回复命令实体列表（唯一主表示）
-    public CdpEventFn anyHandler;  // 所有事件（含未订阅的）
+    public CdpEventFn? anyHandler = null;  // 所有事件（含未订阅的）
     public int dispatched;
     public int unrouted;
 
@@ -68,7 +68,7 @@ public class CefCdp {
     }
 
     // 订阅所有事件（调试/日志用）。
-    public void OnAny(CdpEventFn handler) { anyHandler = handler; }
+    public void OnAny(CdpEventFn? handler) { anyHandler = handler; }
 
     // 清空所有订阅与未完成命令回调（浏览器销毁时调用，主动断开潜在闭包环）。
     public void Clear() {
@@ -80,7 +80,7 @@ public class CefCdp {
     // 发一条 CDP 命令；<paramref name="onResult"/> 在回复到达时被调
     // 一次，拿到的是回复里的 `result` JSON（不需要回复传 null）。返回消息 id
     // （0 = 浏览器还没就绪）。
-    public int Send(string method, string paramsJson, CdpEventFn onResult) {
+    public int Send(string method, string paramsJson, CdpEventFn? onResult) {
         if (!CefCdp.IsSafeIdentifier(method)) { return 0; }
         CefBrowser browser = web;
         if (browser == null) { return 0; }
@@ -151,7 +151,7 @@ public class CefCdp {
                 matched[i](msg);
                 routed = true;
             }
-            CdpEventFn any = anyHandler;
+            CdpEventFn? any = anyHandler;
             if (any != null) { any(msg); routed = true; }
             if (!routed) { unrouted = unrouted + 1; }
             return;

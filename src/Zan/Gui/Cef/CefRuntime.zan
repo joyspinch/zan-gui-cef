@@ -130,7 +130,7 @@ public partial class CefRuntime {
     }
 
     // 按平台和版本前缀查找内置归档，未命中返回 null。
-    public static CefArchive FindPinned(string platform, string versionPrefix) {
+    public static CefArchive? FindPinned(string platform, string versionPrefix) {
         CefArchive[] all = new CefArchive[8];
         all[0] = CefRuntime.Pinned(
             "151.3.23+gd211df0+chromium-151.0.7922.170",
@@ -174,8 +174,8 @@ public partial class CefRuntime {
     }
 
     // 按平台和完整版本查找内置归档，未命中返回 null。
-    public static CefArchive FindPinnedExact(string platform, string version) {
-        CefArchive a = CefRuntime.FindPinned(platform, version);
+    public static CefArchive? FindPinnedExact(string platform, string version) {
+        CefArchive? a = CefRuntime.FindPinned(platform, version);
         if (a == null || a.cefVersion != version) { return null; }
         return a;
     }
@@ -302,7 +302,7 @@ public partial class CefRuntime {
 
     // 把镜像路径前缀与请求路径拼成单个 HTTP 路径。
     public static string BasePath(string path) {
-        CefHttpEndpoint endpoint = CefRuntime.Endpoint();
+        CefHttpEndpoint? endpoint = CefRuntime.Endpoint();
         if (endpoint == null) { return path; }
         string prefix = endpoint.prefix;
         if (prefix == "") { return path; }
@@ -317,7 +317,7 @@ public partial class CefRuntime {
     }
 
     // 解析镜像的 scheme、主机、端口与路径前缀。
-    public static CefHttpEndpoint Endpoint() {
+    public static CefHttpEndpoint? Endpoint() {
         string baseUrl = CefRuntime.BaseUrl();
         int schemeAt = baseUrl.IndexOf("://");
         if (schemeAt <= 0) {
@@ -429,7 +429,7 @@ public partial class CefRuntime {
     // 过期的半截文件上）。
     public static async bool FetchIndexAsync(string destPath) {
         Directory.CreateDirectoryRecursive(CefRuntime.ParentDir(destPath));
-        CefHttpEndpoint endpoint = CefRuntime.Endpoint();
+        CefHttpEndpoint? endpoint = CefRuntime.Endpoint();
         if (endpoint == null) { return false; }
         using (HttpClient client = endpoint.tls
             ? HttpClient.CreateHttps(endpoint.host, endpoint.port)
@@ -460,7 +460,7 @@ public partial class CefRuntime {
 
     // 从索引文本里挑出该平台上符合前缀的最新 stable 归档。
     // 纯函数，便于离线测试。失败返回 null。
-    public static CefArchive SelectArchive(string index, string platform,
+    public static CefArchive? SelectArchive(string index, string platform,
             string versionPrefix) {
         if (index == null || index == "" || platform == null || platform == "") {
             CefRuntime.Fail("CEF 索引或平台为空");
@@ -491,7 +491,7 @@ public partial class CefRuntime {
             if (close < 0) { at = key + 13; continue; }
             at = winStart + close;
             string text = win.Substring(open, close - open + 1);
-            CefArchive found = CefRuntime.ReadVersion(text, platform,
+            CefArchive? found = CefRuntime.ReadVersion(text, platform,
                 prefix);
             if (found != null) { return found; }
             // 已经越过本平台的区段（版本对象里的文件名属于别的平台）。
@@ -503,11 +503,11 @@ public partial class CefRuntime {
     }
 
     // 解析单个版本对象，符合条件时返回归档，否则 null。
-    public static CefArchive ReadVersion(string text, string platform,
+    public static CefArchive? ReadVersion(string text, string platform,
             string versionPrefix) {
         if (text == null || text == "" || platform == null || platform == "") { return null; }
         string prefix = versionPrefix != null ? versionPrefix : "";
-        JsonValue v = null;
+        JsonValue? v = null;
         try {
             v = JsonValue.Parse(text);
         } catch (Exception) {
@@ -554,7 +554,7 @@ public partial class CefRuntime {
     }
 
     // 读取本机归档并校验其平台、版本和已知摘要。
-    public static CefArchive ReadLocalArchive(string path) {
+    public static CefArchive? ReadLocalArchive(string path) {
         if (path == null || path == "") {
             CefRuntime.Fail("CEF 本机归档路径为空");
             return null;
@@ -580,7 +580,7 @@ public partial class CefRuntime {
                 + version + "，ABI 不兼容");
             return null;
         }
-        CefArchive pinned = CefRuntime.FindPinnedExact(
+        CefArchive? pinned = CefRuntime.FindPinnedExact(
             CefRuntime.Platform(), version);
         if (pinned != null && !Sha1.VerifyFile(path, pinned.sha1)) {
             CefRuntime.Fail("CEF 本机归档 SHA-1 校验失败，文件可能损坏或版本不对："
@@ -602,14 +602,14 @@ public partial class CefRuntime {
 
     // 联网确定当前系统该用哪个 CEF 归档。优先使用内置表，
     // 只有新平台或未登记分支才下载索引兜底。
-    public static async CefArchive ResolveAsync() {
+    public static async CefArchive? ResolveAsync() {
         string plat = CefRuntime.Platform();
         if (plat == "") {
             CefRuntime.Fail("当前平台没有官方 CEF 构建");
             return null;
         }
         string prefix = CefRuntime.VersionPrefix();
-        CefArchive pinned = CefRuntime.FindPinned(plat, prefix);
+        CefArchive? pinned = CefRuntime.FindPinned(plat, prefix);
         if (pinned != null) { return pinned; }
         string indexPath = CefRuntime.CacheRoot() + "/index.json";
         bool ok = await CefRuntime.FetchIndexAsync(indexPath);
@@ -643,7 +643,7 @@ public partial class CefRuntime {
                 + "，且索引兜底也失败：CEF 构建索引为空");
             return null;
         }
-        CefArchive selected = CefRuntime.SelectArchive(text, plat, prefix);
+        CefArchive? selected = CefRuntime.SelectArchive(text, plat, prefix);
         if (selected == null) {
             string detail2 = CefRuntime.Error();
             CefRuntime.Fail("内置表里没有 " + plat + "/" + prefix

@@ -82,7 +82,7 @@ internal class CefBootstrap {
         if (dir == "") {
             if (CefOptions.DownloadUi()) {
                 DownloadJob job = CefBootstrap.NewRuntimeJob();
-                DownloadDialog dialog = null;
+                DownloadDialog? dialog = null;
                 try {
                     dialog = DownloadDialog.OpenStandalone(
                         "正在准备浏览器运行时", job);

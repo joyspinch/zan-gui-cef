@@ -70,14 +70,14 @@ public class CefEngine {
         }
     }
 
-    private static CefBrowserSlot GetSlot(int h) {
+    private static CefBrowserSlot? GetSlot(int h) {
         if (CefEngine.sSlots == null || h < 1 || h > CefEngine.MaxBrowsers) { return null; }
         CefBrowserSlot s = CefEngine.sSlots[h - 1];
         if (!s.Used || s.Gone) { return null; }
         return s;
     }
 
-    private static CefBrowserSlot SlotFromSelf(nint self, int structSize) {
+    private static CefBrowserSlot? SlotFromSelf(nint self, int structSize) {
         if (self == (nint)0 || CefEngine.sSlots == null) { return null; }
         int id = NativeMemory.Read<int>(self + (nint)structSize);
         if (id < 1 || id > CefEngine.MaxBrowsers) { return null; }
@@ -101,7 +101,7 @@ public class CefEngine {
 
         if (!CefEngine.BindExports(lib)) { return false; }
 
-        CefAbiLayout layout = CefEngine.ResolveAndVerifyAbi(lib, cefVersion);
+        CefAbiLayout? layout = CefEngine.ResolveAndVerifyAbi(lib, cefVersion);
         if (layout == null) { return false; }
 
         CefEngine.sLayout = layout;
@@ -145,7 +145,7 @@ public class CefEngine {
         return sym;
     }
 
-    private static CefAbiLayout ResolveAndVerifyAbi(nint lib, string cefVersion) {
+    private static CefAbiLayout? ResolveAndVerifyAbi(nint lib, string cefVersion) {
         nint fnHash = Interop.Symbol(lib, "cef_api_hash");
         if (fnHash == (nint)0) {
             CefEngine.Fail("libcef export missing: cef_api_hash");
@@ -400,31 +400,31 @@ public class CefEngine {
 
     [UnmanagedCallersOnly]
     private static nint CbGetLifeSpanHandler(nint self) {
-        CefBrowserSlot s = CefEngine.SlotFromSelf(self, CefEngine.sLayout.SizeClient);
+        CefBrowserSlot? s = CefEngine.SlotFromSelf(self, CefEngine.sLayout.SizeClient);
         return s != null ? s.LifePtr : (nint)0;
     }
 
     [UnmanagedCallersOnly]
     private static nint CbGetLoadHandler(nint self) {
-        CefBrowserSlot s = CefEngine.SlotFromSelf(self, CefEngine.sLayout.SizeClient);
+        CefBrowserSlot? s = CefEngine.SlotFromSelf(self, CefEngine.sLayout.SizeClient);
         return s != null ? s.LoadPtr : (nint)0;
     }
 
     [UnmanagedCallersOnly]
     private static nint CbGetDisplayHandler(nint self) {
-        CefBrowserSlot s = CefEngine.SlotFromSelf(self, CefEngine.sLayout.SizeClient);
+        CefBrowserSlot? s = CefEngine.SlotFromSelf(self, CefEngine.sLayout.SizeClient);
         return s != null ? s.DisplayPtr : (nint)0;
     }
 
     [UnmanagedCallersOnly]
     private static nint CbGetFocusHandler(nint self) {
-        CefBrowserSlot s = CefEngine.SlotFromSelf(self, CefEngine.sLayout.SizeClient);
+        CefBrowserSlot? s = CefEngine.SlotFromSelf(self, CefEngine.sLayout.SizeClient);
         return s != null ? s.FocusPtr : (nint)0;
     }
 
     [UnmanagedCallersOnly]
     private static void CbOnAfterCreated(nint self, nint browser) {
-        CefBrowserSlot s = CefEngine.SlotFromSelf(self, CefEngine.sLayout.SizeLifeSpanHandler);
+        CefBrowserSlot? s = CefEngine.SlotFromSelf(self, CefEngine.sLayout.SizeLifeSpanHandler);
         if (s == null || browser == (nint)0) { return; }
         if (s.Browser == (nint)0) {
             CefEngine.AddRef(browser);
@@ -433,7 +433,7 @@ public class CefEngine {
     }
 
     private static int HandleBeforePopup(nint self, nint targetUrl) {
-        CefBrowserSlot s = CefEngine.SlotFromSelf(self, CefEngine.sLayout.SizeLifeSpanHandler);
+        CefBrowserSlot? s = CefEngine.SlotFromSelf(self, CefEngine.sLayout.SizeLifeSpanHandler);
         if (s == null || s.PopupPolicy == 0) { return 0; }
         if (s.PopupPolicy == 2) {
             lock (s) {
@@ -469,14 +469,14 @@ public class CefEngine {
 
     [UnmanagedCallersOnly]
     private static int CbDoClose(nint self, nint browser) {
-        CefBrowserSlot s = CefEngine.SlotFromSelf(self, CefEngine.sLayout.SizeLifeSpanHandler);
+        CefBrowserSlot? s = CefEngine.SlotFromSelf(self, CefEngine.sLayout.SizeLifeSpanHandler);
         if (s != null) { s.Closing = true; }
         return 0;
     }
 
     [UnmanagedCallersOnly]
     private static void CbOnBeforeClose(nint self, nint browser) {
-        CefBrowserSlot s = CefEngine.SlotFromSelf(self, CefEngine.sLayout.SizeLifeSpanHandler);
+        CefBrowserSlot? s = CefEngine.SlotFromSelf(self, CefEngine.sLayout.SizeLifeSpanHandler);
         if (s == null) { return; }
         s.Gone = true;
         if (s.CdpReg != (nint)0) {
@@ -491,7 +491,7 @@ public class CefEngine {
 
     [UnmanagedCallersOnly]
     private static void CbOnLoadingStateChange(nint self, nint browser, int isLoading, int canGoBack, int canGoForward) {
-        CefBrowserSlot s = CefEngine.SlotFromSelf(self, CefEngine.sLayout.SizeLoadHandler);
+        CefBrowserSlot? s = CefEngine.SlotFromSelf(self, CefEngine.sLayout.SizeLoadHandler);
         if (s == null) { return; }
         s.Loading = isLoading != 0;
         s.CanBack = canGoBack != 0;
@@ -501,7 +501,7 @@ public class CefEngine {
     [UnmanagedCallersOnly]
     private static void CbOnLoadStart(nint self, nint browser, nint frame, int transitionType) {
         if (!CefEngine.FrameIsMain(frame)) { return; }
-        CefBrowserSlot s = CefEngine.SlotFromSelf(self, CefEngine.sLayout.SizeLoadHandler);
+        CefBrowserSlot? s = CefEngine.SlotFromSelf(self, CefEngine.sLayout.SizeLoadHandler);
         if (s == null) { return; }
         s.LastError = 0;
         s.NavSeq = s.NavSeq + 1;
@@ -510,7 +510,7 @@ public class CefEngine {
     [UnmanagedCallersOnly]
     private static void CbOnLoadEnd(nint self, nint browser, nint frame, int httpStatusCode) {
         if (!CefEngine.FrameIsMain(frame)) { return; }
-        CefBrowserSlot s = CefEngine.SlotFromSelf(self, CefEngine.sLayout.SizeLoadHandler);
+        CefBrowserSlot? s = CefEngine.SlotFromSelf(self, CefEngine.sLayout.SizeLoadHandler);
         if (s == null) { return; }
         s.LastStatus = httpStatusCode;
         s.NavSeq = s.NavSeq + 1;
@@ -519,7 +519,7 @@ public class CefEngine {
     [UnmanagedCallersOnly]
     private static void CbOnLoadError(nint self, nint browser, nint frame, int errorCode, nint errorText, nint failedUrl) {
         if (!CefEngine.FrameIsMain(frame)) { return; }
-        CefBrowserSlot s = CefEngine.SlotFromSelf(self, CefEngine.sLayout.SizeLoadHandler);
+        CefBrowserSlot? s = CefEngine.SlotFromSelf(self, CefEngine.sLayout.SizeLoadHandler);
         if (s == null) { return; }
         s.LastError = errorCode;
         s.NavSeq = s.NavSeq + 1;
@@ -528,7 +528,7 @@ public class CefEngine {
     [UnmanagedCallersOnly]
     private static void CbOnAddressChange(nint self, nint browser, nint frame, nint url) {
         if (!CefEngine.FrameIsMain(frame)) { return; }
-        CefBrowserSlot s = CefEngine.SlotFromSelf(self, CefEngine.sLayout.SizeDisplayHandler);
+        CefBrowserSlot? s = CefEngine.SlotFromSelf(self, CefEngine.sLayout.SizeDisplayHandler);
         if (s == null) { return; }
         s.Url = CefEngine.ReadCefString(url);
         s.NavSeq = s.NavSeq + 1;
@@ -536,7 +536,7 @@ public class CefEngine {
 
     [UnmanagedCallersOnly]
     private static void CbOnTitleChange(nint self, nint browser, nint title) {
-        CefBrowserSlot s = CefEngine.SlotFromSelf(self, CefEngine.sLayout.SizeDisplayHandler);
+        CefBrowserSlot? s = CefEngine.SlotFromSelf(self, CefEngine.sLayout.SizeDisplayHandler);
         if (s == null) { return; }
         s.Title = CefEngine.ReadCefString(title);
         s.NavSeq = s.NavSeq + 1;
@@ -544,20 +544,20 @@ public class CefEngine {
 
     [UnmanagedCallersOnly]
     private static int CbOnSetFocus(nint self, nint browser, int source) {
-        CefBrowserSlot s = CefEngine.SlotFromSelf(self, CefEngine.sLayout.SizeFocusHandler);
+        CefBrowserSlot? s = CefEngine.SlotFromSelf(self, CefEngine.sLayout.SizeFocusHandler);
         if (s == null) { return 0; }
         return s.HostFocus ? 1 : 0;
     }
 
     [UnmanagedCallersOnly]
     private static void CbOnTakeFocus(nint self, nint browser, int next) {
-        CefBrowserSlot s = CefEngine.SlotFromSelf(self, CefEngine.sLayout.SizeFocusHandler);
+        CefBrowserSlot? s = CefEngine.SlotFromSelf(self, CefEngine.sLayout.SizeFocusHandler);
         if (s != null) { s.HostFocus = true; }
     }
 
     [UnmanagedCallersOnly]
     private static int CbOnDevToolsMessage(nint self, nint browser, nint message, long messageSize) {
-        CefBrowserSlot s = CefEngine.SlotFromSelf(self, CefEngine.sLayout.SizeDevToolsObserver);
+        CefBrowserSlot? s = CefEngine.SlotFromSelf(self, CefEngine.sLayout.SizeDevToolsObserver);
         if (s == null || message == (nint)0 || messageSize <= 0L) { return 1; }
         int len = messageSize > 16777216L ? 16777216 : (int)messageSize;
         string payload = NativeMemory.GetString(message, 0, len);
@@ -575,13 +575,13 @@ public class CefEngine {
 
     [UnmanagedCallersOnly]
     private static void CbOnAgentAttached(nint self, nint browser) {
-        CefBrowserSlot s = CefEngine.SlotFromSelf(self, CefEngine.sLayout.SizeDevToolsObserver);
+        CefBrowserSlot? s = CefEngine.SlotFromSelf(self, CefEngine.sLayout.SizeDevToolsObserver);
         if (s != null) { s.CdpAttached = true; }
     }
 
     [UnmanagedCallersOnly]
     private static void CbOnAgentDetached(nint self, nint browser) {
-        CefBrowserSlot s = CefEngine.SlotFromSelf(self, CefEngine.sLayout.SizeDevToolsObserver);
+        CefBrowserSlot? s = CefEngine.SlotFromSelf(self, CefEngine.sLayout.SizeDevToolsObserver);
         if (s != null) { s.CdpAttached = false; }
     }
 
@@ -779,7 +779,7 @@ public class CefEngine {
             return 0;
         }
         CefEngine.EnsureSlots();
-        CefBrowserSlot slot = null;
+        CefBrowserSlot? slot = null;
         for (int i = 0; i < CefEngine.MaxBrowsers; i = i + 1) {
             CefBrowserSlot cand = CefEngine.sSlots[i];
             if (!cand.Used || cand.Gone) {
@@ -849,7 +849,7 @@ public class CefEngine {
     }
 
     public static void Close(int h) {
-        CefBrowserSlot s = CefEngine.GetSlot(h);
+        CefBrowserSlot? s = CefEngine.GetSlot(h);
         if (s == null || s.Browser == (nint)0) { return; }
         CefEngine.SetVisible(h, false);
         nint host = CefEngine.BrowserGetHost(s.Browser);
@@ -864,7 +864,7 @@ public class CefEngine {
     }
 
     public static nint Window(int h) {
-        CefBrowserSlot s = CefEngine.GetSlot(h);
+        CefBrowserSlot? s = CefEngine.GetSlot(h);
         if (s == null || s.Browser == (nint)0) { return (nint)0; }
         nint host = CefEngine.BrowserGetHost(s.Browser);
         if (host == (nint)0) { return (nint)0; }
@@ -879,7 +879,7 @@ public class CefEngine {
         if (wnd == (nint)0) { return; }
         int bw = w < 1 ? 1 : w;
         int bh = hh < 1 ? 1 : hh;
-        CefBrowserSlot s = CefEngine.GetSlot(h);
+        CefBrowserSlot? s = CefEngine.GetSlot(h);
         if (s != null) {
             s.BoundsX = x;
             s.BoundsY = y;
@@ -900,7 +900,7 @@ public class CefEngine {
     }
 
     public static void SetVisible(int h, bool visible) {
-        CefBrowserSlot s = CefEngine.GetSlot(h);
+        CefBrowserSlot? s = CefEngine.GetSlot(h);
         if (s == null || s.Browser == (nint)0) { return; }
         int state = visible ? 1 : 0;
         if (s.Shown == state) { return; }
@@ -916,7 +916,7 @@ public class CefEngine {
     }
 
     public static void ApplyClip(int h, string spec) {
-        CefBrowserSlot s = CefEngine.GetSlot(h);
+        CefBrowserSlot? s = CefEngine.GetSlot(h);
         if (s == null || s.Browser == (nint)0) { return; }
         bool visible = spec != null && spec != "";
         if (!visible) {
@@ -928,7 +928,7 @@ public class CefEngine {
     }
 
     public static void SetFocus(int h, bool focus) {
-        CefBrowserSlot s = CefEngine.GetSlot(h);
+        CefBrowserSlot? s = CefEngine.GetSlot(h);
         if (s == null) { return; }
         s.HostFocus = !focus;
         if (s.Browser == (nint)0) { return; }
@@ -942,7 +942,7 @@ public class CefEngine {
     // --------------------------------------------------------- 导航与脚本
 
     public static void Navigate(int h, string url) {
-        CefBrowserSlot s = CefEngine.GetSlot(h);
+        CefBrowserSlot? s = CefEngine.GetSlot(h);
         if (s == null || s.Browser == (nint)0 || url == null) { return; }
         nint frame = CefEngine.BrowserGetMainFrame(s.Browser);
         if (frame == (nint)0) { return; }
@@ -958,21 +958,21 @@ public class CefEngine {
     }
 
     public static void Back(int h) {
-        CefBrowserSlot s = CefEngine.GetSlot(h);
+        CefBrowserSlot? s = CefEngine.GetSlot(h);
         if (s == null || s.Browser == (nint)0) { return; }
         nint fn = NativeMemory.Read<nint>(s.Browser + (nint)CefEngine.sLayout.OffBrowserGoBack);
         if (fn != (nint)0) { NativeMemory.InvokeWithCC<void>("c", fn, s.Browser); }
     }
 
     public static void Forward(int h) {
-        CefBrowserSlot s = CefEngine.GetSlot(h);
+        CefBrowserSlot? s = CefEngine.GetSlot(h);
         if (s == null || s.Browser == (nint)0) { return; }
         nint fn = NativeMemory.Read<nint>(s.Browser + (nint)CefEngine.sLayout.OffBrowserGoForward);
         if (fn != (nint)0) { NativeMemory.InvokeWithCC<void>("c", fn, s.Browser); }
     }
 
     public static void Reload(int h, bool ignoreCache) {
-        CefBrowserSlot s = CefEngine.GetSlot(h);
+        CefBrowserSlot? s = CefEngine.GetSlot(h);
         if (s == null || s.Browser == (nint)0) { return; }
         int off = ignoreCache ? CefEngine.sLayout.OffBrowserReloadIgnoreCache : CefEngine.sLayout.OffBrowserReload;
         nint fn = NativeMemory.Read<nint>(s.Browser + (nint)off);
@@ -980,44 +980,44 @@ public class CefEngine {
     }
 
     public static void Stop(int h) {
-        CefBrowserSlot s = CefEngine.GetSlot(h);
+        CefBrowserSlot? s = CefEngine.GetSlot(h);
         if (s == null || s.Browser == (nint)0) { return; }
         nint fn = NativeMemory.Read<nint>(s.Browser + (nint)CefEngine.sLayout.OffBrowserStopLoad);
         if (fn != (nint)0) { NativeMemory.InvokeWithCC<void>("c", fn, s.Browser); }
     }
 
     public static bool CanGoBack(int h) {
-        CefBrowserSlot s = CefEngine.GetSlot(h);
+        CefBrowserSlot? s = CefEngine.GetSlot(h);
         return s != null && s.CanBack;
     }
 
     public static bool CanGoForward(int h) {
-        CefBrowserSlot s = CefEngine.GetSlot(h);
+        CefBrowserSlot? s = CefEngine.GetSlot(h);
         return s != null && s.CanForward;
     }
 
     public static bool IsLoading(int h) {
-        CefBrowserSlot s = CefEngine.GetSlot(h);
+        CefBrowserSlot? s = CefEngine.GetSlot(h);
         return s != null && s.Loading;
     }
 
     public static int NavSeq(int h) {
-        CefBrowserSlot s = CefEngine.GetSlot(h);
+        CefBrowserSlot? s = CefEngine.GetSlot(h);
         return s != null ? s.NavSeq : 0;
     }
 
     public static int LastStatus(int h) {
-        CefBrowserSlot s = CefEngine.GetSlot(h);
+        CefBrowserSlot? s = CefEngine.GetSlot(h);
         return s != null ? s.LastStatus : 0;
     }
 
     public static int LastErrorCode(int h) {
-        CefBrowserSlot s = CefEngine.GetSlot(h);
+        CefBrowserSlot? s = CefEngine.GetSlot(h);
         return s != null ? s.LastError : 0;
     }
 
     public static string GetUrl(int h) {
-        CefBrowserSlot s = CefEngine.GetSlot(h);
+        CefBrowserSlot? s = CefEngine.GetSlot(h);
         if (s == null) { return ""; }
         if (s.Url == "" && s.Browser != (nint)0) {
             nint frame = CefEngine.BrowserGetMainFrame(s.Browser);
@@ -1033,12 +1033,12 @@ public class CefEngine {
     }
 
     public static string GetTitle(int h) {
-        CefBrowserSlot s = CefEngine.GetSlot(h);
+        CefBrowserSlot? s = CefEngine.GetSlot(h);
         return s != null ? s.Title : "";
     }
 
     public static void ExecuteJs(int h, string code, string scriptUrl, int startLine) {
-        CefBrowserSlot s = CefEngine.GetSlot(h);
+        CefBrowserSlot? s = CefEngine.GetSlot(h);
         if (s == null || s.Browser == (nint)0 || code == null) { return; }
         nint frame = CefEngine.BrowserGetMainFrame(s.Browser);
         if (frame == (nint)0) { return; }
@@ -1066,7 +1066,7 @@ public class CefEngine {
     }
 
     public static int CdpSend(int h, string method, string paramsJson) {
-        CefBrowserSlot s = CefEngine.GetSlot(h);
+        CefBrowserSlot? s = CefEngine.GetSlot(h);
         if (s == null || s.Browser == (nint)0 || method == null || method == "") { return 0; }
         nint host = CefEngine.BrowserGetHost(s.Browser);
         if (host == (nint)0) { return 0; }
@@ -1091,7 +1091,7 @@ public class CefEngine {
     }
 
     public static int CdpPending(int h) {
-        CefBrowserSlot s = CefEngine.GetSlot(h);
+        CefBrowserSlot? s = CefEngine.GetSlot(h);
         if (s == null) { return 0; }
         lock (s) {
             return s.CdpQueue.Count();
@@ -1099,17 +1099,17 @@ public class CefEngine {
     }
 
     public static int CdpDropped(int h) {
-        CefBrowserSlot s = CefEngine.GetSlot(h);
+        CefBrowserSlot? s = CefEngine.GetSlot(h);
         return s != null ? s.CdpDropped : 0;
     }
 
     public static bool CdpAttached(int h) {
-        CefBrowserSlot s = CefEngine.GetSlot(h);
+        CefBrowserSlot? s = CefEngine.GetSlot(h);
         return s != null && s.CdpAttached;
     }
 
     public static string CdpTake(int h) {
-        CefBrowserSlot s = CefEngine.GetSlot(h);
+        CefBrowserSlot? s = CefEngine.GetSlot(h);
         if (s == null) { return ""; }
         lock (s) {
             return s.PopCdpMessage();
@@ -1117,12 +1117,12 @@ public class CefEngine {
     }
 
     public static void SetPopupPolicy(int h, int policy) {
-        CefBrowserSlot s = CefEngine.GetSlot(h);
+        CefBrowserSlot? s = CefEngine.GetSlot(h);
         if (s != null) { s.PopupPolicy = policy; }
     }
 
     public static string TakePopupUrl(int h) {
-        CefBrowserSlot s = CefEngine.GetSlot(h);
+        CefBrowserSlot? s = CefEngine.GetSlot(h);
         if (s == null) { return ""; }
         lock (s) {
             string u = s.PopupUrl;
@@ -1134,7 +1134,7 @@ public class CefEngine {
     // --------------------------------------------------------- 缩放 / 查找 / 打印 / DevTools
 
     public static void SetZoom(int h, double level) {
-        CefBrowserSlot s = CefEngine.GetSlot(h);
+        CefBrowserSlot? s = CefEngine.GetSlot(h);
         if (s == null || s.Browser == (nint)0) { return; }
         nint host = CefEngine.BrowserGetHost(s.Browser);
         if (host == (nint)0) { return; }
@@ -1144,7 +1144,7 @@ public class CefEngine {
     }
 
     public static double GetZoom(int h) {
-        CefBrowserSlot s = CefEngine.GetSlot(h);
+        CefBrowserSlot? s = CefEngine.GetSlot(h);
         if (s == null || s.Browser == (nint)0) { return 0.0; }
         nint host = CefEngine.BrowserGetHost(s.Browser);
         if (host == (nint)0) { return 0.0; }
@@ -1155,7 +1155,7 @@ public class CefEngine {
     }
 
     public static void Find(int h, string text, bool forward, bool matchCase, bool findNext) {
-        CefBrowserSlot s = CefEngine.GetSlot(h);
+        CefBrowserSlot? s = CefEngine.GetSlot(h);
         if (s == null || s.Browser == (nint)0 || text == null) { return; }
         nint host = CefEngine.BrowserGetHost(s.Browser);
         if (host == (nint)0) { return; }
@@ -1173,7 +1173,7 @@ public class CefEngine {
     }
 
     public static void StopFind(int h, bool clearSelection) {
-        CefBrowserSlot s = CefEngine.GetSlot(h);
+        CefBrowserSlot? s = CefEngine.GetSlot(h);
         if (s == null || s.Browser == (nint)0) { return; }
         nint host = CefEngine.BrowserGetHost(s.Browser);
         if (host == (nint)0) { return; }
@@ -1183,7 +1183,7 @@ public class CefEngine {
     }
 
     public static void Print(int h) {
-        CefBrowserSlot s = CefEngine.GetSlot(h);
+        CefBrowserSlot? s = CefEngine.GetSlot(h);
         if (s == null || s.Browser == (nint)0) { return; }
         nint host = CefEngine.BrowserGetHost(s.Browser);
         if (host == (nint)0) { return; }
@@ -1193,7 +1193,7 @@ public class CefEngine {
     }
 
     public static void ShowDevTools(int h) {
-        CefBrowserSlot s = CefEngine.GetSlot(h);
+        CefBrowserSlot? s = CefEngine.GetSlot(h);
         if (s == null || s.Browser == (nint)0) { return; }
         nint host = CefEngine.BrowserGetHost(s.Browser);
         if (host == (nint)0) { return; }
@@ -1205,7 +1205,7 @@ public class CefEngine {
     }
 
     public static void CloseDevTools(int h) {
-        CefBrowserSlot s = CefEngine.GetSlot(h);
+        CefBrowserSlot? s = CefEngine.GetSlot(h);
         if (s == null || s.Browser == (nint)0) { return; }
         nint host = CefEngine.BrowserGetHost(s.Browser);
         if (host == (nint)0) { return; }
