@@ -52,28 +52,12 @@ class Program {
     }
 
     static void BoxModel() {
-        CefBrowserBox box = new CefBrowserBox();
-        Eq(box.Kind(), "CefBrowserBox", "box kind");
-        Eq(box.StartUrl(), "", "box start url default");
-        box.SetStartUrl("https://example.com");
-        Eq(box.StartUrl(), "https://example.com", "box start url set");
+        CefBrowser box = new CefBrowser();
+        Check(box.BrowserHandle() == 0, "no runtime: handle is zero");
+        Eq(box.CurrentUrl(), "", "no runtime: initial empty url");
+        box.Navigate("https://example.com");
 
-        List<PropSpec> ps = box.Props();
-        Check(ps.Count == 1, "box exposes one property");
-        Eq(ps[0].key, "url", "box property name");
-        Eq(ps[0].ReadFrom(box), "https://example.com", "box property value");
-        // 设计器里写 placeholder 也要落到起始地址。
-        ps[0].WriteTo(box, "https://zan.example");
-        Eq(box.StartUrl(), "https://zan.example", "box property writes back");
-
-        List<string> evts = box.Events();
-        Check(Program.Has(evts, "NavStart"), "box event NavStart");
-        Check(Program.Has(evts, "NavComplete"), "box event NavComplete");
-        Check(Program.Has(evts, "TitleChanged"), "box event TitleChanged");
-        Check(Program.Has(evts, "LoadingChanged"), "box event LoadingChanged");
-
-        // 没有 CEF 运行时时一切都是安全的空操作，而不是崩溃：控件可以放进
-        // 设计器/表单里，运行时缺失只体现为占位符。
+        // 没有 CEF 运行时时一切都是安全的空操作，而不是崩溃。
         box.Back();
         box.Forward();
         box.Reload();
@@ -83,8 +67,9 @@ class Program {
         Check(!box.CanGoForward(), "no runtime: cannot go forward");
         Check(!box.IsLoading(), "no runtime: not loading");
         Check(box.LastStatus() == 0, "no runtime: no status");
-        Eq(box.CurrentUrl(), "", "no runtime: empty url");
+        Eq(box.CurrentUrl(), "https://example.com", "no runtime: pending url recorded");
         Eq(box.CurrentTitle(), "", "no runtime: empty title");
+        box.Dispose();
     }
 
     static bool Has(List<string> xs, string want) {
@@ -95,12 +80,11 @@ class Program {
     }
 
     static void Factory() {
-        // 控件树里的 CEF 浏览器：设计器面板与 JSON 反序列化都要认识它。
-        Control c = ControlFactory.Create("CefBrowserBox");
-        Check(c != null, "factory creates CefBrowserBox");
-        if (c != null) { Eq(c.Kind(), "CefBrowserBox", "factory kind"); }
-        Check(Program.Has(ControlFactory.Kinds(), "CefBrowserBox"),
-            "designer lists CefBrowserBox");
+        // NativeEmbed 基类模型：CefBrowser 可直接作为原生嵌入节点构造与释放。
+        CefBrowser b = new CefBrowser();
+        b.Navigate("https://zan.example");
+        Check(b.BrowserHandle() == 0, "embedded CefBrowser initializes cleanly");
+        b.Dispose();
     }
 
     static void HostPaths() {

@@ -49,7 +49,7 @@ class Program {
     static void Main() {
         string index = Program.Index();
 
-        CefArchive latest = CefRuntime.SelectArchive(index, "windows64", "");
+        CefArchive? latest = CefRuntime.SelectArchive(index, "windows64", "");
         Program.Check(latest != null, "win64-latest-found");
         if (latest != null) {
             Program.Check(latest.cefVersion
@@ -64,7 +64,7 @@ class Program {
                     + "_windows64_minimal.tar.bz2", "win64-latest-path");
         }
 
-        CefArchive legacy = CefRuntime.SelectArchive(index, "windows64", "109.");
+        CefArchive? legacy = CefRuntime.SelectArchive(index, "windows64", "109.");
         Program.Check(legacy != null, "win64-109-found");
         if (legacy != null) {
             Program.Check(legacy.cefVersion
@@ -74,7 +74,7 @@ class Program {
         }
 
         // beta 不参选，且不会串到别的平台去。
-        CefArchive lin = CefRuntime.SelectArchive(index, "linux64", "");
+        CefArchive? lin = CefRuntime.SelectArchive(index, "linux64", "");
         Program.Check(lin != null, "linux64-found");
         if (lin != null) {
             Program.Check(lin.cefVersion

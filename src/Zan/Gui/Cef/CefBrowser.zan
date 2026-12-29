@@ -292,6 +292,8 @@ public class CefBrowser : NativeEmbed, IDisposable {
         for (int i = 0; i < s.Length; i = i + 1) {
             char c = s[i];
             if (c == '%') { sb.Append("%25"); }
+            else if (c == ' ') { sb.Append("%20"); }
+            else if (c == '&') { sb.Append("%26"); }
             else if (c == '#') { sb.Append("%23"); }
             else if (c == '?') { sb.Append("%3F"); }
             else if (c == '\n') { sb.Append("%0A"); }
