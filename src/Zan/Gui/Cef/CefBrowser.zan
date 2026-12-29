@@ -236,6 +236,10 @@ public class CefBrowser : NativeEmbed, IDisposable {
         if (this.handle != 0) { CefBackend.SetVisible(this.handle, false); }
     }
 
+    public override void OnVisibilityChanged(bool visible) {
+        if (this.handle != 0) { CefBackend.SetVisible(this.handle, visible); }
+    }
+
     public void ReleaseNative() {
         int prev = this.handle;
         this.handle = 0;
