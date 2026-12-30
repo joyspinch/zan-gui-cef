@@ -252,6 +252,7 @@ public class CefBrowser : NativeEmbed, IDisposable {
 
     public void Destroy() {
         this.destroyed = true;
+        this.Disposed = true;
         this.popupSink = null;
         CefCdp? r = this.cdpRouter;
         if (r != null) { r.Clear(); }
