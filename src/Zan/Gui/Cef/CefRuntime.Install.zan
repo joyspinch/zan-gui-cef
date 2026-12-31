@@ -353,14 +353,14 @@ public partial class CefRuntime {
                     || (c >= 65 && c <= 90) || c == 46 || c == 45 || c == 95;
                 if (!ok) {
                     if (i > start) {
-                        sb.Append(v.Substring(start, i - start));
+                        sb.Append(new StringView((nint)v + (nint)start, i - start));
                     }
                     sb.Append("-");
                     start = i + 1;
                 }
             }
             if (start < len) {
-                sb.Append(v.Substring(start, len - start));
+                sb.Append(new StringView((nint)v + (nint)start, len - start));
             }
             s = sb.ToString();
         }
