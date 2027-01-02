@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Threading;
+using Zan.Desktop.Management;
 using Zan.Json;
 using Zan.Net.Http.Client;
 using Zan.Net.External;
@@ -629,7 +631,7 @@ public partial class CefRuntime {
         }
         string text = "";
         try {
-            text = File.ReadAllText(indexPath);
+            text = await Task.Run(() => File.ReadAllText(indexPath));
         } catch (Exception _ex) {
             CefRuntime.Fail("内置表里没有 " + plat + "/" + prefix
                 + "，且索引兜底也失败：无法读取 CEF 构建索引");
